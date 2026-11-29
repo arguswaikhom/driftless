@@ -1,37 +1,61 @@
+import type { BrowserContext, Page } from '@playwright/test';
 import { test, expect } from './fixtures';
-import { stubYouTube } from './site-stub';
+import { stubSite, stubYouTube } from './site-stub';
+
+const BLOCKED = /^chrome-extension:\/\/[a-z]{32}\/blocked\.html\?from=shorts$/;
 
 test.beforeEach(async ({ context }) => {
   await stubYouTube(context);
 });
 
+// Records Shorts page requests that reach the (stubbed) network. The browser-level redirect rule stops
+// them before they leave the browser; the content script only acts after the page request was made.
+async function shortsRequests(context: BrowserContext): Promise<string[]> {
+  const seen: string[] = [];
+  await context.route(/^https?:\/\/([^/]+\.)?youtube\.com\//, (route) => {
+    if (/^\/shorts(\/|$)/i.test(new URL(route.request().url()).pathname)) seen.push(route.request().url());
+    return route.fallback();
+  });
+  return seen;
+}
+
+async function expectBlocked(page: Page) {
+  await expect(page).toHaveURL(BLOCKED);
+  await expect(page.getByTestId('blocked-title')).toHaveText('Driftless blocked YouTube Shorts');
+}
+
+// Typed addresses carry no initiator, which the browser's rule engine cannot tell apart from a link on
+// another site, so these are blocked by the content script (see entrypoints/youtube.content.ts).
 test('direct Shorts link is blocked', async ({ page }) => {
   for (const url of [
     'https://www.youtube.com/shorts/abc123',
     'https://youtube.com/shorts/abc123',
     'https://m.youtube.com/shorts/abc123',
     'https://www.youtube.com/shorts/abc123?feature=share',
+    'https://www.youtube.com/shorts',
+    'https://www.youtube.com/shorts/',
+    'https://www.youtube.com/shorts?feature=share',
+    'https://www.youtube.com/SHORTS/abc123',
   ]) {
     await page.goto(url);
-    expect(page.url(), url).toMatch(/^chrome-extension:\/\//);
-    await expect(page.getByTestId('blocked-title')).toBeVisible();
+    expect(page.url(), url).toMatch(BLOCKED);
+    await expect(page.getByTestId('blocked-title'), url).toBeVisible();
   }
+});
+
+test('Short opened from a YouTube page is blocked by the network rule', async ({ context, page }) => {
+  const seen = await shortsRequests(context);
+  await page.goto('https://www.youtube.com/');
+  await page.getByTestId('short-full-load').click();
+  await expectBlocked(page);
+  // No request for the Short left the browser: the redirect rule fired, not the content script.
+  expect(seen).toEqual([]);
 });
 
 test('in-site navigation to a Short is blocked', async ({ page }) => {
   await page.goto('https://www.youtube.com/');
   await page.getByTestId('short-link').click();
-  await expect(page.getByTestId('blocked-title')).toBeVisible();
-});
-
-test('normal pages are untouched', async ({ page }) => {
-  for (const path of ['/watch?v=abc', '/results?search_query=x', '/', '/@channel']) {
-    await page.goto(`https://www.youtube.com${path}`);
-    await page.waitForLoadState('load');
-    expect(new URL(page.url()).hostname, path).toBe('www.youtube.com');
-  }
-  await page.goto('https://www.youtube.com/watch?v=abc');
-  await expect(page.getByTestId('watch-page')).toBeVisible();
+  await expectBlocked(page);
 });
 
 test('block page says it blocked a YouTube Short', async ({ page }) => {
@@ -40,4 +64,75 @@ test('block page says it blocked a YouTube Short', async ({ page }) => {
   await page.goto('https://www.youtube.com/');
   await page.getByTestId('short-link').click();
   await expect(page.getByTestId('blocked-title')).toContainText('YouTube Shorts');
+});
+
+test('Shorts link clicked on another website is blocked', async ({ context, page }) => {
+  await stubSite(
+    context,
+    'https://search.example',
+    '<a data-testid="result" href="https://www.youtube.com/shorts/abc123">A Short</a>',
+  );
+  await page.goto('https://search.example/');
+  await page.getByTestId('result').click();
+  await expectBlocked(page);
+});
+
+test('Short opened in a new tab is blocked', async ({ context, page }) => {
+  const seen = await shortsRequests(context);
+  await page.goto('https://www.youtube.com/');
+  const [tab] = await Promise.all([context.waitForEvent('page'), page.getByTestId('short-new-tab').click()]);
+  await expectBlocked(tab);
+  expect(seen).toEqual([]);
+  const typed = await context.newPage();
+  await typed.goto('https://www.youtube.com/shorts/abc123');
+  await expectBlocked(typed);
+});
+
+test('back and forward after a block', async ({ page }) => {
+  await page.goto('https://www.youtube.com/');
+  await page.getByTestId('short-link').click();
+  await expectBlocked(page);
+  await page.goBack();
+  await expect(page).toHaveURL('https://www.youtube.com/');
+  await expect(page.getByTestId('short-link')).toBeVisible();
+  await page.goForward();
+  await expectBlocked(page);
+});
+
+test('leaving YouTube for a /shorts/ page on another site is not blocked', async ({ context, page }) => {
+  await stubSite(context, 'https://example.org', '<p data-testid="article">Article</p>');
+  await page.goto('https://www.youtube.com/');
+  await page.getByTestId('leave-link').click();
+  await expect(page.getByTestId('article')).toBeVisible();
+  await expect(page).toHaveURL('https://example.org/shorts/article');
+});
+
+test('normal pages are untouched', async ({ page }) => {
+  await page.goto('https://www.youtube.com/');
+  await expect(page.getByTestId('short-link')).toBeVisible();
+  expect(page.url()).toBe('https://www.youtube.com/');
+
+  await page.goto('https://www.youtube.com/watch?v=abc');
+  await expect(page.getByTestId('watch-page')).toBeVisible();
+  expect(page.url()).toBe('https://www.youtube.com/watch?v=abc');
+
+  for (const path of [
+    '/results?search_query=x',
+    '/@channel',
+    '/@channel/shorts',
+    '/shortsfan',
+    '/results?search_query=youtube.com/shorts/x',
+  ]) {
+    const url = `https://www.youtube.com${path}`;
+    await page.goto(url);
+    await expect(page.getByTestId('stub-path'), path).toHaveText(path);
+    expect(page.url(), path).toBe(url);
+  }
+});
+
+test('block page ignores unknown and inherited kinds', async ({ page, extensionId }) => {
+  for (const from of ['constructor', '__proto__', 'toString', 'nonsense']) {
+    await page.goto(`chrome-extension://${extensionId}/blocked.html?from=${from}`);
+    await expect(page.getByTestId('blocked-title'), from).toHaveText('Driftless blocked this page');
+  }
 });
