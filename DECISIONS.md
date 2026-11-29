@@ -1,0 +1,17 @@
+# Decision log
+
+Append-only. Newest at the bottom. "Owner" is the product owner; "proposal" means the AI proposed it and the owner has not objected.
+
+| Date | Decision | Who | Why |
+|---|---|---|---|
+| 2026-11-29 | Product: a social media / distraction blocker, as a desktop browser extension for Chrome and Edge first | Owner | The only form that can remove parts of a site without special store approvals |
+| 2026-11-29 | Working name: Driftless | Proposal | Owner asked the AI to pick; not yet a trademark check |
+| 2026-11-29 | Open source (MIT), free, no payments in version 1 | Owner | Backs the "collects nothing" promise |
+| 2026-11-29 | No account, no data collected, no network requests from the extension | Proposal | Trust is a gap in this category |
+| 2026-11-29 | Day 1 blocks YouTube Shorts and Instagram Reels; feed hiding is added one site at a time; later sites are switched on by the user | Proposal | Address-based blocking is stable; opt-in sites avoid Chrome disabling the extension on update |
+| 2026-11-29 | Public issue-filing is switched off | Proposal | Strangers must not be able to feed text to the agent |
+| 2026-11-29 | Fable 5.2 orchestrates; Opus 5.5 writes code; Haiku 5.5 small jobs, Sonnet 5.5 when unsure | Owner | Preserve tokens |
+| 2026-11-29 | Independent review by Codex on the owner's ChatGPT Plus plan; fresh-eyes opinions from ChatGPT and Gemini from time to time | Owner | A second view from outside |
+| 2026-11-29 | Hands-on weekly sessions on the owner's computer first; automation after a few weeks | Owner | Working product and a self-improving routine first |
+| 2026-11-29 | The owner is the named publisher, records the demo and posts in their own name; ads are funded and controlled by the owner | Owner | The agent cannot and should not do these |
+| 2026-11-29 | Commits in this public repository use the owner's GitHub no-reply address | Proposal | Keeps the owner's personal email out of a public repository |

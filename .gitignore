@@ -1,0 +1,8 @@
+node_modules/
+.output/
+.wxt/
+evidence/
+test-results/
+playwright-report/
+.superpowers/
+*.log
