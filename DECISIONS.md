@@ -18,3 +18,5 @@ Append-only. Newest at the bottom. "Owner" is the product owner; "proposal" mean
 | 2026-11-29 | Block the Shorts feed address itself as well as individual Shorts | Proposal | Codex review: the feed address escaped the first version |
 | 2026-11-29 | The block page stays reachable only from YouTube and Instagram; typed and other-site Shorts addresses are stopped by the script on YouTube, not at network level | Proposal, owner to confirm | Otherwise any website could detect that Driftless is installed |
 | 2026-11-29 | The `last-approved` git tag marks the last state the owner approved; the forbidden-changes check compares against it | Proposal | So the check cannot be empty or self-approved |
+| 2026-11-29 | Stage 0 evidence approved | Owner | — |
+| 2026-11-29 | Playbook version 2: a Codex review on every ticket; hidden stories cover every way a person arrives; the forbidden-changes check runs from the `last-approved` tag, which moves only on owner approval | Owner | Approved both proposed routine changes; provisional until they have helped across several sessions |
