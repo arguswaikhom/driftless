@@ -1,0 +1,23 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": { "type": "redirect", "redirect": { "extensionPath": "/blocked.html?from=reels" } },
+    "condition": {
+      "regexFilter": "^https?://([a-z0-9-]+\\.)*instagram\\.com/(reels?|[^/?#]+/reel)([/?#]|$)",
+      "isUrlFilterCaseSensitive": false,
+      "resourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 2,
+    "priority": 2,
+    "action": { "type": "allow" },
+    "condition": {
+      "regexFilter": "^https?://([a-z0-9-]+\\.)*instagram\\.com/(reels?|[^/?#]+/reel)([/?#]|$)",
+      "isUrlFilterCaseSensitive": false,
+      "domainType": "thirdParty",
+      "resourceTypes": ["main_frame"]
+    }
+  }
+]

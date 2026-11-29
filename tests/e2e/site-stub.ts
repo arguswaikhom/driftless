@@ -63,6 +63,35 @@ export async function stubYouTube(context: BrowserContext): Promise<void> {
   });
 }
 
+// Instagram home with every Reels address form. data-inside links move inside the site without a page
+// load (history.pushState), as Instagram does; data-load links do a full page load.
+export const REEL_PATHS = ['/reels/', '/reel/abc123/', '/reels/abc123/', '/someone/reel/abc123/', '/reel/abc123/?igsh=x'];
+export const INSTAGRAM_KEEP_PATHS = ['/', '/p/abc123/', '/direct/inbox/', '/someone/', '/explore/', '/stories/someone/123/', '/accounts/login/', '/someone/reels/', '/reelsfan/'];
+const INSTAGRAM_HOME = page(`
+  <h1 data-testid="ig-home">Instagram</h1>
+  ${[...REEL_PATHS, ...INSTAGRAM_KEEP_PATHS].map((p) => `<a data-inside="${p}" href="${p}">${p}</a> <a data-load="${p}" href="${p}">${p} (page load)</a>`).join('\n')}
+  <a data-testid="reel-new-tab" href="/reel/abc123/" target="_blank">A Reel in a new tab</a>
+  <a data-testid="leave-reel" href="https://example.org/reel/article">A /reel/ page elsewhere</a>
+  <a data-testid="leave-reels" href="https://example.org/reels/">A /reels/ page elsewhere</a>
+  <script>
+    for (const a of document.querySelectorAll('[data-inside]')) a.addEventListener('click', (e) => {
+      e.preventDefault();
+      history.pushState({}, '', e.currentTarget.href);
+    });
+  </script>`);
+
+// Answers every *.instagram.com request locally so tests never touch the live site.
+export async function stubInstagram(context: BrowserContext): Promise<void> {
+  await context.route(/^https?:\/\/([^/]+\.)?instagram\.com\//, (route) => {
+    const { pathname, search } = new URL(route.request().url());
+    const body =
+      pathname === '/'
+        ? INSTAGRAM_HOME
+        : page(`<p data-testid="stub-path"></p><script>document.currentScript.previousElementSibling.textContent = ${JSON.stringify(pathname + search)}</script>`);
+    return route.fulfill({ contentType: 'text/html', body });
+  });
+}
+
 // Answers requests to a non-YouTube site with a page whose body is `html`.
 export async function stubSite(context: BrowserContext, origin: string, html: string): Promise<void> {
   await context.route(`${origin}/**`, (route) => route.fulfill({ contentType: 'text/html', body: page(html) }));
