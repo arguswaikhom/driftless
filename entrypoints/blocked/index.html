@@ -3,10 +3,22 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Driftless</title>
+    <meta name="color-scheme" content="light dark" />
+    <title>Blocked by Driftless</title>
+    <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <h1 data-testid="blocked-title"></h1>
+    <main>
+      <p class="brand" data-testid="brand">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+          <path d="M3 8c3-3 6 3 9 0s6 3 9 0M3 16c3-3 6 3 9 0s6 3 9 0" />
+        </svg>
+        Driftless
+      </p>
+      <h1 data-testid="blocked-title"></h1>
+      <p class="note" data-testid="blocked-note"></p>
+      <a class="onward" data-testid="onward" hidden></a>
+    </main>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>

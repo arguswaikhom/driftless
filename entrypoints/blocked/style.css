@@ -1,0 +1,108 @@
+/* Light by default, dark when the system asks. No animation anywhere, so reduced motion needs no rule. */
+:root {
+  --bg: #f6f5f1;
+  --text: #1d1f22;
+  --muted: #4b5058;
+  --rule: #dcd9d0;
+  --accent: #0e5a54;
+  --on-accent: #ffffff;
+  --focus: #0e5a54;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15171a;
+    --text: #ecedee;
+    --muted: #a8aeb6;
+    --rule: #2c3036;
+    --accent: #86d3c9;
+    --on-accent: #0b1f1d;
+    --focus: #86d3c9;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+}
+
+body {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px 16px;
+  font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+main {
+  width: 100%;
+  max-width: 40rem;
+  text-align: center;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 32px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+.brand svg {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+h1 {
+  margin: 0 0 12px;
+  font-size: clamp(1.6rem, 5vw, 2.25rem);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.note {
+  margin: 0 0 32px;
+  font-size: 1.05rem;
+  color: var(--muted);
+}
+
+.onward {
+  display: inline-block;
+  padding: 12px 22px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.onward[hidden] {
+  display: none;
+}
+
+.onward:hover {
+  text-decoration: underline;
+}
+
+.onward:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
