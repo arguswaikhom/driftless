@@ -1,0 +1,5 @@
+{
+  "host_permissions": ["*://*.youtube.com/*", "*://*.instagram.com/*"],
+  "permissions": ["declarativeNetRequest", "storage"],
+  "optional_host_permissions": []
+}

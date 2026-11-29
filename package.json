@@ -7,7 +7,8 @@
     "build": "wxt build",
     "build:edge": "wxt build -b edge",
     "test": "npm run build && npm run build:edge && npm run typecheck && node --test \"tests/unit/*.test.mjs\" && playwright test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:forbidden": "node scripts/check-forbidden.mjs"
   },
   "engines": {
     "node": ">=22"
