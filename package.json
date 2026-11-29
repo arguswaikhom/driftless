@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "wxt build",
-    "test": "npm run build && playwright test"
+    "build:edge": "wxt build -b edge",
+    "test": "npm run build && npm run build:edge && node --test \"tests/unit/*.test.mjs\" && playwright test"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
