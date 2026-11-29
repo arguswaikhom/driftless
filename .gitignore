@@ -1,7 +1,7 @@
 node_modules/
 .output/
 .wxt/
-evidence/
+/evidence/
 test-results/
 playwright-report/
 .superpowers/

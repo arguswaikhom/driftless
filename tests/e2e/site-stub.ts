@@ -92,7 +92,9 @@ const HEAD_PROBE = `<script>{
 export const REEL_PATHS = ['/reels/', '/reel/abc123/', '/reels/abc123/', '/someone/reel/abc123/', '/reel/abc123/?igsh=x', '/reels/reels/'];
 export const INSTAGRAM_KEEP_PATHS = ['/', '/p/abc123/', '/direct/inbox/', '/someone/', '/explore/', '/stories/someone/123/', '/accounts/login/', '/someone/reels/', '/reelsfan/',
   // The profile and the Reels tab of an account named "reel".
-  '/reel/', '/reel/reels/'];
+  '/reel/', '/reel/reels/',
+  // Odd separators are not path boundaries.
+  '/reels;x'];
 const INSTAGRAM_HOME = page(`
   <h1 data-testid="ig-home">Instagram</h1>
   ${[...REEL_PATHS, ...INSTAGRAM_KEEP_PATHS].map((p) => `<a data-inside="${p}" href="${p}">${p}</a> <a data-load="${p}" href="${p}">${p} (page load)</a>`).join('\n')}

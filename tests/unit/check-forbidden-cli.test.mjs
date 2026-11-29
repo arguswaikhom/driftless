@@ -26,7 +26,8 @@ const manifest = JSON.stringify({
   permissions: ['declarativeNetRequest', 'storage'],
 });
 
-test.after(() => rmSync(tmp, { recursive: true, force: true }));
+// Retries: Windows can hold a just-used git file open for a moment.
+test.after(() => rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
 
 let n = 0;
 function repo() {

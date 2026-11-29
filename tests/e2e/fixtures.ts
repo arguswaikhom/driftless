@@ -19,7 +19,8 @@ export const test = base.extend<
       const dir = mkdtempSync(path.join(os.tmpdir(), 'driftless-'));
       cpSync(path.resolve(dist), dir, { recursive: true, filter: (src) => path.basename(src) !== '_metadata' });
       await use(dir);
-      rmSync(dir, { recursive: true, force: true });
+      // Windows can hold a file in the folder open for a moment after the browser closes.
+      rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
     },
     { scope: 'worker' },
   ],
@@ -31,12 +32,19 @@ export const test = base.extend<
       recordVideo: { dir: testInfo.outputDir },
       args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`],
     });
+    // Every test needs the extension. If it did not load, say so at once instead of letting each test wait
+    // for its own time-out and fail on some unrelated expectation.
+    const loaded =
+      context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker', { timeout: 10_000 }).catch(() => null));
+    if (!loaded) {
+      await context.close();
+      throw new Error(`Driftless did not load in the test browser: no extension service worker within 10 s (build folder ${extension}).`);
+    }
     await use(context);
     await context.close();
   },
   extensionId: async ({ context }, use) => {
-    const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
-    await use(new URL(worker.url()).host);
+    await use(new URL(context.serviceWorkers()[0]!.url()).host);
   },
 });
 

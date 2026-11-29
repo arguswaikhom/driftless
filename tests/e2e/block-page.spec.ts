@@ -6,7 +6,8 @@ const KINDS = [
   { from: 'shorts', title: 'Driftless blocked YouTube Shorts', label: 'Go to YouTube home', home: 'https://www.youtube.com/', homeId: 'short-link' },
   { from: 'reels', title: 'Driftless blocked Instagram Reels', label: 'Go to Instagram home', home: 'https://www.instagram.com/', homeId: 'ig-home' },
 ];
-const EVIDENCE = 'evidence/2026-11-29-session-2';
+// Kept with the journal, outside the test runner's output folder (evidence/), which is wiped on every run.
+const EVIDENCE = 'journal/evidence/2026-11-29-session-2';
 
 const open = (page: Page, id: string, from: string) => page.goto(`chrome-extension://${id}/blocked.html?from=${from}`);
 

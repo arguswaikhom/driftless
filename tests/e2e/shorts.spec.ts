@@ -25,7 +25,7 @@ async function expectBlocked(page: Page) {
 }
 
 // Typed addresses carry no initiator, which the browser's rule engine cannot tell apart from a link on
-// another site, so these are blocked by the content script (see entrypoints/youtube.content.ts).
+// another site, so these are blocked by the content script (see entrypoints/youtube.content/index.ts).
 test('direct Shorts link is blocked', async ({ page }) => {
   for (const url of [
     'https://www.youtube.com/shorts/abc123',
@@ -127,6 +127,22 @@ test('normal pages are untouched', async ({ page }) => {
     await page.goto(url);
     await expect(page.getByTestId('stub-path'), path).toHaveText(path);
     expect(page.url(), path).toBe(url);
+  }
+});
+
+// Only /shorts, /shorts/ and /shorts/<id> (with a query or fragment) are Shorts addresses.
+test('odd addresses that only start like /shorts are untouched, typed or opened from YouTube', async ({ page }) => {
+  for (const path of ['/shorts;x', '/shorts;x/abc123', '/shorts.x', '/shorts/abc123/more']) {
+    const url = `https://www.youtube.com${path}`;
+    await page.goto(url);
+    await expect(page.getByTestId('stub-path'), `typed ${path}`).toHaveText(path);
+    expect(page.url(), `typed ${path}`).toBe(url);
+
+    // A full page load started by a YouTube page goes through the network rule.
+    await page.goto('https://www.youtube.com/');
+    await page.evaluate((p) => location.assign(p), path);
+    await expect(page.getByTestId('stub-path'), `from YouTube ${path}`).toHaveText(path);
+    expect(page.url(), `from YouTube ${path}`).toBe(url);
   }
 });
 

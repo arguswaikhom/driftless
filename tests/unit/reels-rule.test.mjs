@@ -64,6 +64,10 @@ const ALLOWED = [
   // Right after /reel/, fewer than 6 characters is not taken as a Reel id (see instagram.content.ts).
   'https://www.instagram.com/reel/reel/',
   'https://www.instagram.com/reel/abc12/',
+  // Odd separators are not path boundaries.
+  'https://www.instagram.com/reels;x',
+  'https://www.instagram.com/reel;x/abc123/',
+  'https://www.instagram.com/someone/reel;x/abc123/',
 ];
 
 test('Reels rule matches every Reels address', () => {
