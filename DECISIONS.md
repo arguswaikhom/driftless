@@ -20,3 +20,8 @@ Append-only. Newest at the bottom. "Owner" is the product owner; "proposal" mean
 | 2026-11-29 | The `last-approved` git tag marks the last state the owner approved; the forbidden-changes check compares against it | Proposal | So the check cannot be empty or self-approved |
 | 2026-11-29 | Stage 0 evidence approved | Owner | — |
 | 2026-11-29 | Playbook version 2: a Codex review on every ticket; hidden stories cover every way a person arrives; the forbidden-changes check runs from the `last-approved` tag, which moves only on owner approval | Owner | Approved both proposed routine changes; provisional until they have helped across several sessions |
+| 2026-11-29 | Confirmed: the block page stays reachable only from YouTube and Instagram; typed and bookmarked Shorts and Reels addresses reach the site once before the block | Owner | No website can detect that Driftless is installed |
+| 2026-11-29 | Shorts are hidden on YouTube (sections, thumbnails, the menu entry), not only blocked when opened | Owner | Owner's trial on the real YouTube: seeing the thumbnails defeats the purpose |
+| 2026-11-29 | Session 2 builds: hide Shorts, block Reels, styled block page, review fixes and tidy-up. Deferred: the lock, the simplify pass, hardening the forbidden-changes check | Owner | Three to five small tickets per session |
+| 2026-11-29 | A channel's Shorts tab and an Instagram profile's Reels tab stay reachable; single Shorts and Reels opened from them are blocked | Proposal | Same rule on both sites; the owner can overrule |
+| 2026-11-29 | A Reel id directly after `/reel/` counts only from 6 characters | Proposal | The exact rule was too large for the browser; this keeps the profile of an account named "reel" reachable |
