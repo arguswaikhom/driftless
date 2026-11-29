@@ -8,8 +8,9 @@ import { blockPages } from '@/src/block';
 //   typed, bookmarked or other-site Shorts addresses. The browser refuses to redirect those to the block
 //   page, because it is web-accessible only to YouTube and Instagram, so rule 2 lets them load and this
 //   script, running on YouTube, navigates to the block page before the page's own scripts run.
-// Both paths use the one address pattern in shorts.json, ignoring letter case: /shorts, /shorts/ and
-// /shorts/<id>, each with or without a query or fragment. Nothing else, such as /shorts;x or /shorts/a/b.
+// Both paths use the one address pattern in shorts.json, ignoring letter case: /shorts, /shorts/,
+// /shorts/<id> and /shorts/<id>/, each with or without a query or fragment. Nothing else, such as /shorts;x
+// or /shorts/a/b.
 const SHORTS = new RegExp(rules[0]!.condition.regexFilter, 'i');
 const isShorts = (url: URL) => SHORTS.test(url.href);
 

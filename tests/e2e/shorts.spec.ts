@@ -36,6 +36,9 @@ test('direct Shorts link is blocked', async ({ page }) => {
     'https://www.youtube.com/shorts/',
     'https://www.youtube.com/shorts?feature=share',
     'https://www.youtube.com/SHORTS/abc123',
+    'https://www.youtube.com/shorts/abc123/',
+    'https://www.youtube.com/shorts/abc123/?feature=share',
+    'https://m.youtube.com/shorts/abc123/',
   ]) {
     await page.goto(url);
     expect(page.url(), url).toMatch(BLOCKED);
@@ -130,7 +133,32 @@ test('normal pages are untouched', async ({ page }) => {
   }
 });
 
-// Only /shorts, /shorts/ and /shorts/<id> (with a query or fragment) are Shorts addresses.
+const SHORTS_FORMS = ['/shorts', '/shorts/', '/shorts/abc123', '/shorts/abc123/', '/shorts/abc123/?feature=share'];
+
+test('every Shorts address form is blocked from another site, from a YouTube page and inside YouTube', async ({ context, page }) => {
+  const links = SHORTS_FORMS.map((p, i) => `<a data-testid="s${i}" href="https://www.youtube.com${p}">Short</a>`).join('');
+  await stubSite(context, 'https://chat.example', links);
+  const seen = await shortsRequests(context);
+  for (const [i, path] of SHORTS_FORMS.entries()) {
+    await page.goto('https://chat.example/');
+    await page.getByTestId(`s${i}`).click();
+    await expect(page, `other site ${path}`).toHaveURL(BLOCKED);
+
+    // A full page load started by a YouTube page: the network rule stops it before any request.
+    await page.goto('https://www.youtube.com/');
+    const before = seen.length;
+    await page.evaluate((p) => location.assign(p), path);
+    await expect(page, `from YouTube ${path}`).toHaveURL(BLOCKED);
+    expect(seen.slice(before), `from YouTube ${path}: no request left the browser`).toEqual([]);
+
+    // Moving inside YouTube without a page load.
+    await page.goto('https://www.youtube.com/');
+    await page.evaluate((p) => history.pushState({}, '', p), path);
+    await expect(page, `inside YouTube ${path}`).toHaveURL(BLOCKED);
+  }
+});
+
+// Only /shorts, /shorts/, /shorts/<id> and /shorts/<id>/ (with a query or fragment) are Shorts addresses.
 test('odd addresses that only start like /shorts are untouched, typed or opened from YouTube', async ({ page }) => {
   for (const path of ['/shorts;x', '/shorts;x/abc123', '/shorts.x', '/shorts/abc123/more']) {
     const url = `https://www.youtube.com${path}`;

@@ -20,6 +20,11 @@ const BLOCKED = [
   'https://m.youtube.com/shorts/abc123',
   'http://www.youtube.com/shorts/abc123',
   'https://www.youtube.com/SHORTS/abc123',
+  // A trailing slash after the id.
+  'https://www.youtube.com/shorts/abc123/',
+  'https://www.youtube.com/shorts/abc123/?feature=share',
+  'https://www.youtube.com/shorts/abc123/#t=1',
+  'https://m.youtube.com/shorts/abc123/',
 ];
 
 const ALLOWED = [
@@ -33,6 +38,9 @@ const ALLOWED = [
   'https://www.youtube.com/shorts-x',
   'https://www.youtube.com/shorts%2Fabc123',
   'https://www.youtube.com/shorts/abc123/more',
+  'https://www.youtube.com/shorts/abc123//',
+  'https://www.youtube.com/shorts//',
+  'https://www.youtube.com/shorts/abc123/;x',
   'https://www.youtube.com/results?search_query=youtube.com/shorts/x',
   'https://example.org/shorts/abc123',
   'https://youtube.com.example.org/shorts/abc123',

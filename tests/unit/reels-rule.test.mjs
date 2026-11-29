@@ -26,6 +26,12 @@ const BLOCKED = [
   // A Reel whose id merely starts like "reels", and a realistic 11-character id.
   'https://www.instagram.com/reel/reelsXy12/',
   'https://www.instagram.com/reel/C1a2B3c4D5e/',
+  // Each single-Reel form with and without a trailing slash.
+  'https://www.instagram.com/reels/abc123',
+  'https://www.instagram.com/someone/reel/abc123',
+  'https://www.instagram.com/reel/C1a2B3c4D5e',
+  'https://www.instagram.com/reel/abc123/?igsh=x',
+  'https://www.instagram.com/reels/abc123/?igsh=x',
   // A Reel shared from the account named "reel".
   'https://www.instagram.com/reel/reel/abc123/',
 ];

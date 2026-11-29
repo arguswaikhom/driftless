@@ -89,7 +89,9 @@ const HEAD_PROBE = `<script>{
 // Instagram home with every Reels address form. data-inside links move inside the site without a page
 // load (history.pushState), as Instagram does; data-load links do a full page load.
 // /reels/reels/ is ambiguous (under the feed, or the Reels tab of an account named "reels") and stays blocked.
-export const REEL_PATHS = ['/reels/', '/reel/abc123/', '/reels/abc123/', '/someone/reel/abc123/', '/reel/abc123/?igsh=x', '/reels/reels/'];
+export const REEL_PATHS = ['/reels/', '/reel/abc123/', '/reels/abc123/', '/someone/reel/abc123/', '/reel/abc123/?igsh=x', '/reels/reels/',
+  // The same single-Reel forms without a trailing slash.
+  '/reel/abc123', '/reels/abc123', '/someone/reel/abc123'];
 export const INSTAGRAM_KEEP_PATHS = ['/', '/p/abc123/', '/direct/inbox/', '/someone/', '/explore/', '/stories/someone/123/', '/accounts/login/', '/someone/reels/', '/reelsfan/',
   // The profile and the Reels tab of an account named "reel".
   '/reel/', '/reel/reels/',
