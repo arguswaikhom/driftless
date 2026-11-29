@@ -15,3 +15,6 @@ Append-only. Newest at the bottom. "Owner" is the product owner; "proposal" mean
 | 2026-11-29 | Hands-on weekly sessions on the owner's computer first; automation after a few weeks | Owner | Working product and a self-improving routine first |
 | 2026-11-29 | The owner is the named publisher, records the demo and posts in their own name; ads are funded and controlled by the owner | Owner | The agent cannot and should not do these |
 | 2026-11-29 | Commits in this public repository use the owner's GitHub no-reply address | Proposal | Keeps the owner's personal email out of a public repository |
+| 2026-11-29 | Block the Shorts feed address itself as well as individual Shorts | Proposal | Codex review: the feed address escaped the first version |
+| 2026-11-29 | The block page stays reachable only from YouTube and Instagram; typed and other-site Shorts addresses are stopped by the script on YouTube, not at network level | Proposal, owner to confirm | Otherwise any website could detect that Driftless is installed |
+| 2026-11-29 | The `last-approved` git tag marks the last state the owner approved; the forbidden-changes check compares against it | Proposal | So the check cannot be empty or self-approved |

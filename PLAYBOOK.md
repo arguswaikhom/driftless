@@ -34,3 +34,5 @@ Plain-English user stories kept outside this repository, turned into runnable te
 
 | Date | Problem | Change | Expected effect | Verdict (later) |
 |---|---|---|---|---|
+| 2026-11-29 | The builder's own tests were green while five real problems remained; a second-vendor review and a new hidden story found them | **Proposed, awaiting owner:** every ticket gets a Codex review before the owner sees it, and its hidden stories cover each way a real person arrives (typed address, link on another site, inside the site) | Fewer gaps reach the owner; fewer fix rounds after review | — |
+| 2026-11-29 | The forbidden-changes check compared nothing after a push and could be approved by the builder | **Proposed, awaiting owner:** in step 5 the orchestrator runs the copy of the check taken from the `last-approved` tag, before pushing; the tag moves only after the owner approves in step 6 | The check cannot pass by default or be self-approved | — |

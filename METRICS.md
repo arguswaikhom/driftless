@@ -4,3 +4,4 @@ One row per session. Numbers come from scripts, the store dashboard or the owner
 
 | Date | Shipped | Declined | Deferred | Checks passing | Used to pass, now fail | Owner stepped in | Hidden-check rounds | Plan usage | Weekly users | Uninstalls | Ratings (count / avg) | Feedback items |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-29 | 1 (+ set-up) | 0 | 6 | 28 unit, 24 browser, 4 hidden | 0 | 0 | 3 | ~0.9M tokens Claude subagents; ~73k Codex | — | — | — | — |
