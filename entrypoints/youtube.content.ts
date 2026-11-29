@@ -5,7 +5,7 @@ export default defineContentScript({
   runAt: 'document_start',
   main() {
     const block = (url: string) => {
-      if (new URL(url).pathname.startsWith('/shorts/')) location.replace(browser.runtime.getURL('/blocked.html'));
+      if (new URL(url).pathname.startsWith('/shorts/')) location.replace(browser.runtime.getURL('/blocked.html?from=shorts'));
     };
     block(location.href);
     navigation.addEventListener('navigate', (e) => block(e.destination.url));

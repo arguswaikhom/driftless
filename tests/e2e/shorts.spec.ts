@@ -33,3 +33,11 @@ test('normal pages are untouched', async ({ page }) => {
   await page.goto('https://www.youtube.com/watch?v=abc');
   await expect(page.getByTestId('watch-page')).toBeVisible();
 });
+
+test('block page says it blocked a YouTube Short', async ({ page }) => {
+  await page.goto('https://www.youtube.com/shorts/abc123');
+  await expect(page.getByTestId('blocked-title')).toContainText('YouTube Shorts');
+  await page.goto('https://www.youtube.com/');
+  await page.getByTestId('short-link').click();
+  await expect(page.getByTestId('blocked-title')).toContainText('YouTube Shorts');
+});
