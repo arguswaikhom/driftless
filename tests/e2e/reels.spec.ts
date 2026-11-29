@@ -40,6 +40,8 @@ test('typed or bookmarked Reels addresses are blocked', async ({ page }) => {
     'https://www.instagram.com/someone/reel/abc123/',
     'https://instagram.com/someone/reel/abc123?utm_source=ig',
     'https://www.instagram.com/REEL/abc123/',
+    'https://www.instagram.com/reels/reels/',
+    'https://www.instagram.com/reel/reel/abc123/',
   ]) {
     await page.goto(url);
     await expectBlocked(page, url);

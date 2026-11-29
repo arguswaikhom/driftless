@@ -21,6 +21,13 @@ const BLOCKED = [
   'https://www.instagram.com/REEL/abc123/',
   'https://m.instagram.com/reel/abc123/',
   'https://www.instagram.com/reels#top',
+  // Ambiguous (a page under the feed, or the Reels tab of an account named "reels"): kept blocked.
+  'https://www.instagram.com/reels/reels/',
+  // A Reel whose id merely starts like "reels", and a realistic 11-character id.
+  'https://www.instagram.com/reel/reelsXy12/',
+  'https://www.instagram.com/reel/C1a2B3c4D5e/',
+  // A Reel shared from the account named "reel".
+  'https://www.instagram.com/reel/reel/abc123/',
 ];
 
 const ALLOWED = [
@@ -41,6 +48,22 @@ const ALLOWED = [
   'https://instagram.com.example.org/reel/abc123/',
   'https://notinstagram.com/reel/abc123/',
   'https://example.org/?u=https://www.instagram.com/reel/abc123/',
+  // The profile of an account named "reel": /reel/ with no id.
+  'https://www.instagram.com/reel/',
+  'https://www.instagram.com/reel',
+  'https://www.instagram.com/reel?igsh=x',
+  'https://www.instagram.com/reel#top',
+  'https://www.instagram.com/REEL/',
+  // The Reels tab of an account named "reel" (any profile's Reels tab is left alone).
+  'https://www.instagram.com/reel/reels/',
+  'https://www.instagram.com/reel/reels',
+  'https://www.instagram.com/reel/reels/?igsh=x',
+  'https://www.instagram.com/Reel/REELS/',
+  // A /reel/ path with no id under a profile is not a Reel either.
+  'https://www.instagram.com/someone/reel/',
+  // Right after /reel/, fewer than 6 characters is not taken as a Reel id (see instagram.content.ts).
+  'https://www.instagram.com/reel/reel/',
+  'https://www.instagram.com/reel/abc12/',
 ];
 
 test('Reels rule matches every Reels address', () => {

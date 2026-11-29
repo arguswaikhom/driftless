@@ -3,7 +3,9 @@ import type { BrowserContext } from '@playwright/test';
 const page = (body: string) => `<!doctype html><html><head><meta charset="utf-8"><title>YouTube stub</title></head><body>${body}</body></html>`;
 
 // YouTube's menus, Shorts in each markup variant seen on the real site, and normal videos next to them.
-// data-testid "shorts-*" must be hidden by the extension; "keep-*" must stay visible.
+// data-testid "shorts-*" must be hidden by the extension; "keep-*" must stay visible. "shorts-thumb-*" are
+// single Shorts thumbnails, which stay visible on a channel's own Shorts tab; menus and shelves never do.
+// A card's own thumbnail and title links carry id="thumbnail" / "video-title" as on the real site.
 export const LAYOUT = `
   <ytd-guide-renderer>
     <ytd-guide-entry-renderer data-testid="keep-guide-home"><a id="endpoint" title="Home" href="/">Home</a></ytd-guide-entry-renderer>
@@ -28,12 +30,24 @@ export const LAYOUT = `
     <ytd-reel-shelf-renderer data-testid="shorts-reel-shelf"><a href="/shorts/s3">A Short</a></ytd-reel-shelf-renderer>
     <ytd-rich-section-renderer data-testid="shorts-rich-section"><h2>Shorts</h2><ytd-rich-shelf-renderer is-shorts><a href="/shorts/s4">A Short</a></ytd-rich-shelf-renderer></ytd-rich-section-renderer>
     <ytd-rich-section-renderer data-testid="keep-rich-section"><ytd-rich-shelf-renderer><a href="/watch?v=v5">A video in a section</a></ytd-rich-shelf-renderer></ytd-rich-section-renderer>
-    <ytd-rich-item-renderer data-testid="shorts-rich-item"><a href="/shorts/s6">A Short card</a></ytd-rich-item-renderer>
-    <ytd-video-renderer data-testid="shorts-video-card"><a href="/shorts/s7">A Short result</a></ytd-video-renderer>
-    <ytd-compact-video-renderer data-testid="shorts-compact-card"><a href="/shorts/s8">A Short in the sidebar</a></ytd-compact-video-renderer>
-    <ytd-rich-item-renderer data-testid="keep-rich-item"><a href="/watch?v=v1">A video card</a></ytd-rich-item-renderer>
-    <ytd-video-renderer data-testid="keep-video-card"><a href="/watch?v=v2">A video result</a></ytd-video-renderer>
-    <ytd-compact-video-renderer data-testid="keep-compact-card"><a href="/watch?v=v3">A video in the sidebar</a></ytd-compact-video-renderer>
+    <ytd-rich-item-renderer data-testid="shorts-thumb-rich-item"><a id="thumbnail" href="/shorts/s6">thumb</a><a id="video-title-link" href="/shorts/s6">A Short card</a></ytd-rich-item-renderer>
+    <ytd-video-renderer data-testid="shorts-thumb-video-card"><a id="thumbnail" href="/shorts/s7">thumb</a><a id="video-title" href="/shorts/s7">A Short result</a></ytd-video-renderer>
+    <ytd-compact-video-renderer data-testid="shorts-thumb-compact-card"><a id="thumbnail" href="/shorts/s8">A Short in the sidebar</a></ytd-compact-video-renderer>
+    <ytd-grid-video-renderer data-testid="shorts-thumb-grid-card"><a id="video-title" href="/shorts/s9">A Short in a grid</a></ytd-grid-video-renderer>
+    <ytd-rich-item-renderer data-testid="shorts-thumb-rich-item-lockup"><div id="content"><ytm-shorts-lockup-view-model-v2><a href="/shorts/s10">A Short tile</a></ytm-shorts-lockup-view-model-v2></div><button>Menu</button></ytd-rich-item-renderer>
+    <ytm-shorts-lockup-view-model-v2 data-testid="shorts-thumb-lockup-v2"><a href="/shorts/s11">A lone Short tile</a></ytm-shorts-lockup-view-model-v2>
+    <ytm-shorts-lockup-view-model data-testid="shorts-thumb-lockup"><a href="/shorts/s12">A lone older Short tile</a></ytm-shorts-lockup-view-model>
+    <ytd-rich-item-renderer data-testid="keep-rich-item"><a id="thumbnail" href="/watch?v=v1">thumb</a><a id="video-title-link" href="/watch?v=v1">A video card</a></ytd-rich-item-renderer>
+    <ytd-video-renderer data-testid="keep-video-card"><a id="thumbnail" href="/watch?v=v2">thumb</a><a id="video-title" href="/watch?v=v2">A video result</a></ytd-video-renderer>
+    <ytd-compact-video-renderer data-testid="keep-compact-card"><a id="thumbnail" href="/watch?v=v3">A video in the sidebar</a></ytd-compact-video-renderer>
+    <ytd-grid-video-renderer data-testid="keep-grid-card"><a id="video-title" href="/watch?v=v4">A video in a grid</a></ytd-grid-video-renderer>
+    <!-- Normal videos that merely mention a Short, e.g. in the description snippet of a search result -->
+    <ytd-video-renderer data-testid="keep-video-card-shorts-in-description"><a id="thumbnail" href="/watch?v=v6">thumb</a><a id="video-title" href="/watch?v=v6">A video result</a>
+      <div class="metadata-snippet-container">See also <a href="/shorts/s13">my Short</a></div></ytd-video-renderer>
+    <ytd-rich-item-renderer data-testid="keep-rich-item-shorts-in-description"><a id="thumbnail" href="/watch?v=v7">thumb</a><a id="video-title-link" href="/watch?v=v7">A video card</a>
+      <span>Also on <a href="/shorts/s14">Shorts</a></span></ytd-rich-item-renderer>
+    <ytd-compact-video-renderer data-testid="keep-compact-card-shorts-in-description"><a id="thumbnail" href="/watch?v=v8">A video in the sidebar</a>
+      <span><a href="/shorts/s15">#shorts</a></span></ytd-compact-video-renderer>
   </div>`;
 
 const HOME = page(`
@@ -59,14 +73,26 @@ export async function stubYouTube(context: BrowserContext): Promise<void> {
         : pathname === '/watch'
           ? page('<div data-testid="watch-page">Watch</div>')
           : page(`<p data-testid="stub-path"></p><script>document.currentScript.previousElementSibling.textContent = ${JSON.stringify(pathname + search)}</script>`);
-    return route.fulfill({ contentType: 'text/html', body: body.replace('</body>', `${LAYOUT}</body>`) });
+    return route.fulfill({ contentType: 'text/html', body: body.replace('</title>', `</title>${HEAD_PROBE}`).replace('</body>', `${LAYOUT}</body>`) });
   });
 }
 
+// The first script in the page's <head>, as YouTube's own scripts would be: records whether a Shorts shelf
+// is already hidden at that moment, before any of the page body exists.
+const HEAD_PROBE = `<script>{
+  const shelf = document.createElement('ytd-reel-shelf-renderer');
+  document.documentElement.append(shelf);
+  window.driftlessFirstLook = getComputedStyle(shelf).display;
+  shelf.remove();
+}</script>`;
+
 // Instagram home with every Reels address form. data-inside links move inside the site without a page
 // load (history.pushState), as Instagram does; data-load links do a full page load.
-export const REEL_PATHS = ['/reels/', '/reel/abc123/', '/reels/abc123/', '/someone/reel/abc123/', '/reel/abc123/?igsh=x'];
-export const INSTAGRAM_KEEP_PATHS = ['/', '/p/abc123/', '/direct/inbox/', '/someone/', '/explore/', '/stories/someone/123/', '/accounts/login/', '/someone/reels/', '/reelsfan/'];
+// /reels/reels/ is ambiguous (under the feed, or the Reels tab of an account named "reels") and stays blocked.
+export const REEL_PATHS = ['/reels/', '/reel/abc123/', '/reels/abc123/', '/someone/reel/abc123/', '/reel/abc123/?igsh=x', '/reels/reels/'];
+export const INSTAGRAM_KEEP_PATHS = ['/', '/p/abc123/', '/direct/inbox/', '/someone/', '/explore/', '/stories/someone/123/', '/accounts/login/', '/someone/reels/', '/reelsfan/',
+  // The profile and the Reels tab of an account named "reel".
+  '/reel/', '/reel/reels/'];
 const INSTAGRAM_HOME = page(`
   <h1 data-testid="ig-home">Instagram</h1>
   ${[...REEL_PATHS, ...INSTAGRAM_KEEP_PATHS].map((p) => `<a data-inside="${p}" href="${p}">${p}</a> <a data-load="${p}" href="${p}">${p} (page load)</a>`).join('\n')}
