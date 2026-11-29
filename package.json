@@ -6,10 +6,15 @@
   "scripts": {
     "build": "wxt build",
     "build:edge": "wxt build -b edge",
-    "test": "npm run build && npm run build:edge && node --test \"tests/unit/*.test.mjs\" && playwright test"
+    "test": "npm run build && npm run build:edge && npm run typecheck && node --test \"tests/unit/*.test.mjs\" && playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
+    "@types/node": "22.20.7",
     "typescript": "7.0.2",
     "wxt": "0.21.5"
   }

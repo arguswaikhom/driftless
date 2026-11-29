@@ -1,16 +1,19 @@
 import path from 'node:path';
 import { test as base, chromium, type BrowserContext } from '@playwright/test';
 
-const dist = path.resolve(process.env.DRIFTLESS_DIST ?? '.output/chrome-mv3');
+export type TestOptions = { dist: string };
 
-export const test = base.extend<{ context: BrowserContext; extensionId: string }>({
-  context: async ({}, use, testInfo) => {
+export const test = base.extend<TestOptions & { context: BrowserContext; extensionId: string }>({
+  // Each Playwright project (chrome, edge) sets its own build folder in playwright.config.ts.
+  dist: ['.output/chrome-mv3', { option: true }],
+  context: async ({ dist }, use, testInfo) => {
+    const extension = path.resolve(dist);
     // channel 'chromium' runs full Chromium in new headless mode; the headless shell cannot load extensions.
     const context = await chromium.launchPersistentContext('', {
       channel: 'chromium',
       // Playwright's `video` option does not reach contexts we launch ourselves.
       recordVideo: { dir: testInfo.outputDir },
-      args: [`--disable-extensions-except=${dist}`, `--load-extension=${dist}`],
+      args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`],
     });
     await use(context);
     await context.close();
