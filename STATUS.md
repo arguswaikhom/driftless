@@ -14,7 +14,7 @@
 
 ## Waiting on the owner
 
-1. Approve or reject the two proposed routine changes in the journal.
+Nothing. Playbook version 3 was approved on 2026-12-03.
 
 ## Next
 
