@@ -10,12 +10,11 @@
 - **Block page:** designed, light and dark, with a button back to the site's home page.
 - No settings and no lock yet. Not listed on any store. No users.
 - Checks: 36 unit and 89 browser tests, the forbidden-changes check, 37 hidden acceptance checks, all passing on the Chrome and Edge builds.
-- The `last-approved` tag still marks the state approved on 2026-11-29 (stage 0). **Five changes since then are pushed but not yet approved by the owner** (the fifth, on 2026-12-03, answers the owner's second real-site trial).
+- **Approved by the owner on 2026-12-03** after a check on the real YouTube. The `last-approved` tag marks this state.
 
 ## Waiting on the owner
 
-1. Try this build on the real YouTube and Instagram (everything was tested against stand-ins), then approve or reject this session's changes.
-2. Approve or reject the two proposed routine changes in the journal.
+1. Approve or reject the two proposed routine changes in the journal.
 
 ## Next
 
