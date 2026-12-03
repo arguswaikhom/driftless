@@ -9,20 +9,15 @@ import { blockPages } from '@/src/block';
 //   page, because it is web-accessible only to YouTube and Instagram, so rule 2 lets them load and this
 //   script, running on YouTube, navigates to the block page before the page's own scripts run.
 // Both paths use the one address pattern in shorts.json, ignoring letter case: /shorts, /shorts/,
-// /shorts/<id> and /shorts/<id>/, each with or without a query or fragment. Nothing else, such as /shorts;x
-// or /shorts/a/b.
+// /shorts/<id> and /shorts/<id>/, and a channel's Shorts tab /@<handle>/shorts, /channel/<id>/shorts,
+// /c/<name>/shorts or /user/<name>/shorts (also followed by / or /<id>), each with or without a query or
+// fragment. Nothing else, such as /shorts;x, /shorts/a/b or the channel /@shorts.
 const SHORTS = new RegExp(rules[0]!.condition.regexFilter, 'i');
-const isShorts = (url: URL) => SHORTS.test(url.href);
-
-// A channel's own Shorts tab, e.g. /@name/shorts. hide-shorts.css leaves this page alone.
-const isChannelShortsTab = (url: URL) => /^\/(@[^/]+|channel\/[^/]+|c\/[^/]+|user\/[^/]+)\/shorts\/?$/i.test(url.pathname);
 
 export default defineContentScript({
   matches: ['*://*.youtube.com/*'],
   runAt: 'document_start',
   main() {
-    blockPages('shorts', isShorts, (url) =>
-      document.documentElement.toggleAttribute('data-driftless-channel-shorts', isChannelShortsTab(url)),
-    );
+    blockPages('shorts', (url) => SHORTS.test(url.href));
   },
 });

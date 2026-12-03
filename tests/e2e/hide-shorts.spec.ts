@@ -16,8 +16,8 @@ async function expectShortsHidden(page: Page, where: string) {
 }
 
 test('Shorts shelves, cards and the menu entry are hidden on every YouTube page', async ({ page }) => {
-  expect(SHORTS.length).toBe(13);
-  for (const path of ['/', '/results?search_query=x', '/watch?v=abc', '/feed/subscriptions', '/@channel', '/channel/UC1']) {
+  expect(SHORTS.length).toBe(19);
+  for (const path of ['/', '/results?search_query=x', '/watch?v=abc', '/feed/subscriptions', '/@channel', '/@channel/videos', '/channel/UC1', '/feed/history']) {
     await page.goto(`https://www.youtube.com${path}`);
     await expectShortsHidden(page, path);
   }
@@ -68,34 +68,53 @@ test('Shorts that YouTube adds later are hidden', async ({ page }) => {
   await expect(page.getByTestId('late-video')).toBeVisible();
 });
 
-// On a channel's own Shorts tab only the Shorts thumbnails stay; the Shorts menu entries and shelves stay hidden.
-async function expectChannelShortsTab(page: Page, where: string) {
-  for (const id of SHORTS) {
-    if (id.startsWith('shorts-thumb-')) await expect(page.getByTestId(id), `${where}: ${id}`).toBeVisible();
-    else await expect(page.getByTestId(id), `${where}: ${id}`).toBeHidden();
-  }
-  for (const id of KEEP) await expect(page.getByTestId(id), `${where}: ${id}`).toBeVisible();
-}
-
-test("a channel's own Shorts tab shows its Shorts, also when moving there inside YouTube", async ({ page }) => {
-  expect(SHORTS.filter((id) => id.startsWith('shorts-thumb-')).length).toBe(7);
-  await page.goto('https://www.youtube.com/@channel/shorts');
-  await expectChannelShortsTab(page, '/@channel/shorts');
-
-  await page.evaluate(() => history.pushState({}, '', '/@channel'));
-  await expectShortsHidden(page, 'moved to /@channel');
-
+// A channel's Shorts tab page is blocked (see shorts.spec.ts), so moving there inside YouTube leaves no Shorts on screen.
+test("moving to a channel's Shorts tab inside YouTube shows the block page, and moving back to the channel hides Shorts", async ({ page }) => {
+  await page.goto('https://www.youtube.com/@channel');
+  await expectShortsHidden(page, '/@channel');
   await page.evaluate(() => history.pushState({}, '', '/@channel/shorts'));
-  await expectChannelShortsTab(page, 'moved to /@channel/shorts');
-
-  await page.evaluate(() => history.pushState({}, '', '/'));
-  await expectShortsHidden(page, 'moved to /');
+  await expect(page).toHaveURL(/^chrome-extension:\/\/[a-z]{32}\/blocked\.html\?from=shorts$/);
+  await page.goBack();
+  await expect(page).toHaveURL('https://www.youtube.com/@channel');
+  await expectShortsHidden(page, 'back on /@channel');
 });
 
-test("the Shorts menu entries stay hidden on a channel's own Shorts tab", async ({ page }) => {
+test("no Shorts and no Shorts menu entry can be seen through a channel's own Shorts tab: it shows the block page", async ({ page }) => {
   for (const path of ['/@channel/shorts', '/channel/UC1/shorts', '/c/name/shorts', '/user/name/shorts']) {
     await page.goto(`https://www.youtube.com${path}`);
-    await expect(page.getByTestId('shorts-thumb-rich-item'), path).toBeVisible();
-    for (const id of ['shorts-guide', 'shorts-mini']) await expect(page.getByTestId(id), `${path}: ${id}`).toBeHidden();
+    await expect(page, path).toHaveURL(/^chrome-extension:\/\/[a-z]{32}\/blocked\.html\?from=shorts$/);
+    for (const id of ['shorts-thumb-rich-item', 'shorts-guide', 'shorts-mini']) await expect(page.getByTestId(id), `${path}: ${id}`).toHaveCount(0);
+  }
+});
+
+test("a channel's Shorts tab is gone and its other tabs stay", async ({ page }) => {
+  for (const path of ['/@channel', '/@channel/videos', '/channel/UC1']) {
+    await page.goto(`https://www.youtube.com${path}`);
+    await expect(page.getByTestId('shorts-channel-tab'), path).toBeHidden();
+    for (const tab of ['home', 'videos', 'live', 'playlists', 'posts']) await expect(page.getByTestId(`keep-channel-tab-${tab}`), `${path}: ${tab}`).toBeVisible();
+  }
+});
+
+test('the Shorts filter chip is gone, with its wrapper, and the other chips stay', async ({ page }) => {
+  await page.goto('https://www.youtube.com/feed/history');
+  await expect(page.getByTestId('shorts-chip')).toBeHidden();
+  await expect(page.locator('chip-bar-view-model button[aria-label="Shorts"]')).toBeHidden();
+  for (const chip of ['all', 'videos', 'podcasts']) await expect(page.getByTestId(`keep-chip-${chip}`), chip).toBeVisible();
+  // No gap: the hidden wrapper takes no room in the bar.
+  expect(await page.getByTestId('shorts-chip').evaluate((e) => getComputedStyle(e).display)).toBe('none');
+});
+
+test('a Shorts section on a channel or history page is gone with its heading; a mixed section stays', async ({ page }) => {
+  for (const path of ['/@channel', '/feed/history']) {
+    await page.goto(`https://www.youtube.com${path}`);
+    // The section itself goes, so neither its spacing nor its divider line is left.
+    await expect(page.getByTestId('shorts-item-section'), path).toBeHidden();
+    await expect(page.getByTestId('shorts-item-section-shelf'), path).toBeHidden();
+    await expect(page.getByTestId('shorts-item-section-heading'), path).toBeHidden();
+    await expect(page.getByText('A Short on a channel'), path).toBeHidden();
+    // A section that also holds a normal video stays; only its Shorts shelf goes.
+    await expect(page.getByTestId('keep-item-section-mixed'), path).toBeVisible();
+    await expect(page.getByTestId('keep-item-section-video'), path).toBeVisible();
+    await expect(page.getByTestId('shorts-item-section-mixed-shelf'), path).toBeHidden();
   }
 });

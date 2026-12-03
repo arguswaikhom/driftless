@@ -1,27 +1,28 @@
-/* Hides YouTube Shorts thumbnails, Shorts shelves and the Shorts menu entry.
-   This is the one list of Shorts markup: when YouTube changes its pages, repair it here.
+/* Hides every entry to YouTube Shorts: Shorts thumbnails, Shorts shelves, the Shorts menu entry, a channel's
+   Shorts tab and the Shorts filter chip. This is the one list of Shorts markup: when YouTube changes its
+   pages, repair it here.
    The browser applies it before the page is drawn, so Shorts do not flash, and keeps applying it to
    content YouTube adds later. */
 
-/* Hidden on every page, a channel's own Shorts tab included. */
 :is(
   /* Shorts shelves */
   ytd-reel-shelf-renderer,
   ytd-rich-shelf-renderer[is-shorts],
   ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
   grid-shelf-view-model:has(ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2),
+  /* A section (on a channel page or in history) whose only content is a Shorts shelf, so no empty block or
+     divider line is left. A section that also holds anything else stays. */
+  ytd-item-section-renderer:has(> #contents > ytd-reel-shelf-renderer):not(:has(> #contents > :not(ytd-reel-shelf-renderer))),
   /* The Shorts entry in the wide and the narrow left menu */
   ytd-guide-entry-renderer:has(a#endpoint[title="Shorts"], a[href^="/shorts/"]),
   ytd-mini-guide-entry-renderer:has(a[title="Shorts"], a[href^="/shorts/"]),
-  ytd-mini-guide-entry-renderer[aria-label="Shorts"]
-) {
-  display: none !important;
-}
-
-/* Single Shorts thumbnails, alone or as an ordinary result card. A card counts as a Short only when its own
-   thumbnail or title link goes to a Short; any other link inside it (a description, a comment) does not.
-   Left visible on a channel's own Shorts tab, which index.ts marks with data-driftless-channel-shorts. */
-html:not([data-driftless-channel-shorts]) :is(
+  ytd-mini-guide-entry-renderer[aria-label="Shorts"],
+  /* The Shorts tab in a channel's tab bar */
+  yt-tab-shape[tab-title="Shorts"],
+  /* The Shorts filter chip (history and other pages with the same filter bar), with its wrapper so no gap is left */
+  .ytChipBarViewModelChipWrapper:has(> chip-view-model button[aria-label="Shorts"]),
+  /* Single Shorts thumbnails, alone or as an ordinary result card. A card counts as a Short only when its own
+     thumbnail or title link goes to a Short; any other link inside it (a description, a comment) does not. */
   ytm-shorts-lockup-view-model-v2,
   ytm-shorts-lockup-view-model,
   ytd-rich-item-renderer:has(ytm-shorts-lockup-view-model-v2, ytm-shorts-lockup-view-model),

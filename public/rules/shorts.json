@@ -4,7 +4,7 @@
     "priority": 1,
     "action": { "type": "redirect", "redirect": { "extensionPath": "/blocked.html?from=shorts" } },
     "condition": {
-      "regexFilter": "^https?://([a-z0-9-]+\\.)*youtube\\.com/shorts(/([^/?#]+/?)?)?([?#]|$)",
+      "regexFilter": "^https?://([a-z0-9-]+\\.)*youtube\\.com/((@[^/?#]+|(channel|c|user)/[^/?#]+)/)?shorts(/([^/?#]+/?)?)?([?#]|$)",
       "isUrlFilterCaseSensitive": false,
       "resourceTypes": ["main_frame"]
     }
@@ -14,7 +14,7 @@
     "priority": 2,
     "action": { "type": "allow" },
     "condition": {
-      "regexFilter": "^https?://([a-z0-9-]+\\.)*youtube\\.com/shorts(/([^/?#]+/?)?)?([?#]|$)",
+      "regexFilter": "^https?://([a-z0-9-]+\\.)*youtube\\.com/((@[^/?#]+|(channel|c|user)/[^/?#]+)/)?shorts(/([^/?#]+/?)?)?([?#]|$)",
       "isUrlFilterCaseSensitive": false,
       "domainType": "thirdParty",
       "resourceTypes": ["main_frame"]

@@ -122,7 +122,10 @@ test('normal pages are untouched', async ({ page }) => {
   for (const path of [
     '/results?search_query=x',
     '/@channel',
-    '/@channel/shorts',
+    '/@channel/videos',
+    '/@shorts',
+    '/@shorts/videos',
+    '/feed/history',
     '/shortsfan',
     '/results?search_query=youtube.com/shorts/x',
   ]) {
@@ -179,4 +182,101 @@ test('block page ignores unknown and inherited kinds', async ({ page, extensionI
     await page.goto(`chrome-extension://${extensionId}/blocked.html?from=${from}`);
     await expect(page.getByTestId('blocked-title'), from).toHaveText('Driftless blocked this page');
   }
+});
+
+// A channel's Shorts tab (owner decision 2026-12-03), in every address form, by every way of arriving.
+const CHANNEL_SHORTS_FORMS = [
+  '/@channel/shorts',
+  '/@channel/shorts/',
+  '/@channel/shorts?view=0',
+  '/@channel/shorts#top',
+  '/channel/UC1/shorts',
+  '/channel/UC1/shorts/?view=0',
+  '/c/name/shorts',
+  '/c/name/shorts/#top',
+  '/user/name/shorts',
+  '/user/name/shorts/',
+];
+
+test("every address of a channel's Shorts tab is blocked: typed, from another site, from YouTube, in a new tab and inside YouTube", async ({ context, page }) => {
+  const links = CHANNEL_SHORTS_FORMS.map((p, i) => `<a data-testid="c${i}" href="https://www.youtube.com${p}">Shorts tab</a>`).join('');
+  await stubSite(context, 'https://chat.example', links);
+  const seen: string[] = [];
+  await context.route(/^https?:\/\/([^/]+\.)?youtube\.com\/.+\/shorts/i, (route) => {
+    seen.push(route.request().url());
+    return route.fallback();
+  });
+  for (const [i, path] of CHANNEL_SHORTS_FORMS.entries()) {
+    const url = `https://www.youtube.com${path}`;
+    await page.goto(url);
+    await expectBlocked(page);
+    expect(page.url(), `typed ${path}`).toMatch(BLOCKED);
+
+    await page.goto('https://chat.example/');
+    await page.getByTestId(`c${i}`).click();
+    await expect(page, `other site ${path}`).toHaveURL(BLOCKED);
+
+    // A full page load started by a YouTube page: the network rule stops it before any request.
+    await page.goto('https://www.youtube.com/');
+    const before = seen.length;
+    await page.evaluate((p) => location.assign(p), path);
+    await expect(page, `from YouTube ${path}`).toHaveURL(BLOCKED);
+    expect(seen.slice(before), `from YouTube ${path}: no request left the browser`).toEqual([]);
+
+    // A new tab opened from a YouTube page.
+    await page.goto('https://www.youtube.com/');
+    await page.evaluate((p) => {
+      const a = Object.assign(document.createElement('a'), { href: p, target: '_blank', textContent: 'Shorts tab in a new tab' });
+      a.dataset.testid = 'channel-shorts-new-tab';
+      document.body.prepend(a);
+    }, path);
+    const [tab] = await Promise.all([context.waitForEvent('page'), page.getByTestId('channel-shorts-new-tab').click()]);
+    await expect(tab, `new tab ${path}`).toHaveURL(BLOCKED);
+    expect(seen.slice(before), `new tab ${path}: no request left the browser`).toEqual([]);
+    await tab.close();
+
+    // Moving inside YouTube without a page load.
+    await page.goto('https://www.youtube.com/@channel');
+    await page.evaluate((p) => history.pushState({}, '', p), path);
+    await expect(page, `inside YouTube ${path}`).toHaveURL(BLOCKED);
+  }
+});
+
+const CHANNEL_KEEP = ['/@channel', '/@channel/videos', '/@shorts', '/@shorts/videos', '/feed/history', '/watch?v=abc', '/results?search_query=x'];
+
+test("a channel, its other tabs, a channel named shorts, history, watch and search still open, however you arrive", async ({ context, page }) => {
+  const links = CHANNEL_KEEP.map((p, i) => `<a data-testid="k${i}" href="https://www.youtube.com${p}">Page</a>`).join('');
+  await stubSite(context, 'https://chat.example', links);
+  const opened = async (path: string, how: string) => {
+    const url = `https://www.youtube.com${path}`;
+    await expect(page, `${how} ${path}`).toHaveURL(url);
+    if (path.startsWith('/watch')) await expect(page.getByTestId('watch-page'), `${how} ${path}`).toBeVisible();
+    else await expect(page.getByTestId('stub-path'), `${how} ${path}`).toHaveText(path);
+  };
+  for (const [i, path] of CHANNEL_KEEP.entries()) {
+    await page.goto(`https://www.youtube.com${path}`);
+    await opened(path, 'typed');
+
+    await page.goto('https://chat.example/');
+    await page.getByTestId(`k${i}`).click();
+    await opened(path, 'other site');
+
+    await page.goto('https://www.youtube.com/');
+    await page.evaluate((p) => location.assign(p), path);
+    await opened(path, 'from YouTube');
+
+    // Inside YouTube: the address changes and the page stays (a block would replace the whole page).
+    await page.goto('https://www.youtube.com/@channel/videos');
+    await page.evaluate((p) => history.pushState({}, '', p), path);
+    await page.evaluate(() => new Promise((r) => setTimeout(r, 200)));
+    await expect(page, `inside YouTube ${path}`).toHaveURL(`https://www.youtube.com${path}`);
+    await expect(page.getByTestId('stub-path'), `inside YouTube ${path}`).toHaveText('/@channel/videos');
+  }
+});
+
+test('a /@channel/shorts page on another site is not blocked', async ({ context, page }) => {
+  await stubSite(context, 'https://example.org', '<p data-testid="article">Article</p>');
+  await page.goto('https://example.org/@channel/shorts');
+  await expect(page.getByTestId('article')).toBeVisible();
+  expect(page.url()).toBe('https://example.org/@channel/shorts');
 });
