@@ -1,16 +1,16 @@
 # Status
 
-*Rewritten at the end of every session. Last updated: 2026-11-29 (second session).*
+*Rewritten at the end of every session. Last updated: 2026-12-03.*
 
 ## Where things stand
 
 - **Stage 1 (build version 1) is under way.** Newest entry: [journal/2026-11-29-session-2.md](journal/2026-11-29-session-2.md).
-- **YouTube:** Shorts pages are blocked, and Shorts sections, thumbnails and the Shorts menu entry are hidden. Everything else is untouched.
+- **YouTube:** Shorts are meant to feel as if they do not exist. Shorts pages are blocked, including a channel's Shorts tab. Shorts sections, thumbnails, the menu entry, the channel Shorts tab and the Shorts filter on the history page are hidden. Everything else is untouched.
 - **Instagram:** Reels pages (the feed and single Reels) are blocked. Everything else is untouched. Reels inside the home feed and the Reels menu entry are not hidden yet.
 - **Block page:** designed, light and dark, with a button back to the site's home page.
 - No settings and no lock yet. Not listed on any store. No users.
-- Checks: 36 unit and 77 browser tests, the forbidden-changes check, 28 hidden acceptance checks, all passing on the Chrome and Edge builds.
-- The `last-approved` tag still marks the state approved on 2026-11-29 (stage 0). **This session's four changes are pushed but not yet approved by the owner.**
+- Checks: 36 unit and 89 browser tests, the forbidden-changes check, 37 hidden acceptance checks, all passing on the Chrome and Edge builds.
+- The `last-approved` tag still marks the state approved on 2026-11-29 (stage 0). **Five changes since then are pushed but not yet approved by the owner** (the fifth, on 2026-12-03, answers the owner's second real-site trial).
 
 ## Waiting on the owner
 
